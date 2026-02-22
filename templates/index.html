@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding-top: 50px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            width: 600px;
+            padding: 40px 35px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        h2 {
+            text-align: center;
+            color: #fff;
+            font-size: 28px;
+            margin-bottom: 35px;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            color: #f0f0f0;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            margin-bottom: 5px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+            transition: all 0.4s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.35);
+            background: linear-gradient(135deg, #ff7eb3, #ff758c);
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 18px 20px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-align: center;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            border-left: 5px solid #ff7eb3;
+            backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 540px) {
+            .container { width: 90%; padding: 30px 20px; }
+            h2 { font-size: 24px; }
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Student Performance Predictor</h2>
+        <div class="form-grid">
+            <div>
+                <label>Attendance (%)</label>
+                <input id="Attendance"
+                    type="number"
+                    min="0" max="100" step="1"
+                    placeholder="0 to 100"
+                    required>
+            </div>
+
+            <div>
+                <label>Hours Studied (per week)</label>
+                <input id="Hours_Studied"
+                    type="number"
+                    min="0" max="60" step="1"
+                    placeholder="0 to 60 hours"
+                    required>
+            </div>
+
+            <div>
+                <label>Previous Scores (%)</label>
+                <input id="Previous_Scores"
+                    type="number"
+                    min="0" max="100" step="1"
+                    placeholder="0 to 100"
+                    required>
+            </div>
+
+            <div>
+                <label>Tutoring Sessions (per month)</label>
+                <input id="Tutoring_Sessions"
+                    type="number"
+                    min="0" max="20" step="1"
+                    placeholder="0 to 20 sessions"
+                    required>
+            </div>
+
+            <div>
+                <label>Parental Involvement</label>
+                <select id="Parental_Involvement" required>
+                    <option value="" disabled selected>Select level</option>
+                    <option value="0">Low</option>
+                    <option value="1">Medium</option>
+                    <option value="2">High</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Access to Resources</label>
+                <select id="Access_to_Resources" required>
+                    <option value="" disabled selected>Select level</option>
+                    <option value="0">Low</option>
+                    <option value="1">Medium</option>
+                    <option value="2">High</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Physical Activity (hours per week)</label>
+                <input id="Physical_Activity"
+                    type="number"
+                    min="0" max="15" step="1"
+                    placeholder="0 to 15 hours"
+                    required>
+            </div>
+
+            <div>
+                <label>Sleep Hours (per night)</label>
+                <input id="Sleep_Hours"
+                    type="number"
+                    min="3" max="12" step="0.5"
+                    placeholder="3 to 12 hours"
+                    required>
+            </div>
+        </div>
+
+
+        <button onclick="predict()">Predict</button>
+        <div id="result"></div>
+    </div>
+
+        <script>
+        function predict() {
+            const fields = [
+                "Attendance",
+                "Hours_Studied",
+                "Previous_Scores",
+                "Tutoring_Sessions",
+                "Parental_Involvement",
+                "Access_to_Resources",
+                "Physical_Activity",
+                "Sleep_Hours"
+            ];
+
+            let data = {};
+            let valid = true;
+
+            // 1) collect values first
+            fields.forEach(f => {
+                const value = document.getElementById(f).value;
+                if (value === "") valid = false;
+                else data[f] = parseFloat(value);
+            });
+
+            if (!valid) {
+                document.getElementById("result").innerHTML = "Please fill in all fields!";
+                return;
+            }
+
+            // 2) extra logical validation after data exists
+            if (data.Sleep_Hours < 3 || data.Sleep_Hours > 12) {
+                document.getElementById("result").innerHTML =
+                    "Sleep hours must be between 3 and 12.";
+                return;
+            }
+
+            if (data.Hours_Studied > 60) {
+                document.getElementById("result").innerHTML =
+                    "Hours studied must be 60 or less per week.";
+                return;
+            }
+
+            // 3) send request
+            fetch("http://127.0.0.1:5001/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (res.error) {
+                    document.getElementById("result").innerHTML = "Error: " + res.error;
+                    return;
+                }
+
+                document.getElementById("result").innerHTML =
+                    "Predicted Exam Score: " + res.exam_score_prediction +
+                    "<br>Grade Category: " + res.grade_category;
+            })
+            .catch(err => {
+                document.getElementById("result").innerHTML = "Error: " + err;
+            });
+        }
+        </script>
+
+
+</body>
+</html>
